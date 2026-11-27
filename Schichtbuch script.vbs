@@ -557,6 +557,11 @@ Function Check_if_WO_is_ready_for_script(wo_Nr)
     SafeSetText "wnd[0]/usr/ctxtCAUFVD-AUFNR", wo_Nr
     Dim returnValueFromSAP : returnValueFromSAP = SafeSendVKey("wnd[0]", 0)
     If returnValueFromSAP <> "" Then
+        Log "When opening WO " & wo_Nr & " in SAP T-code IW32, SAP returned: " & returnValueFromSAP
+        If InStr(returnValueFromSAP, "No authorization for order ") > 0 Then
+           WriteToExcel i, column_in_excel_where_to_put_message - 2, "Kein Zugriff auf die WO, wahrscheinlich Zahlendreher!", True
+           WriteToExcel i, 3, "Kein Zugriff auf die WO, bitte Zahlendreher prüfen!", True' make cell with wrong WO also red background to show user what is wrong
+        End If
         WriteToExcel i, column_in_excel_where_to_put_message, returnValueFromSAP, False
         Exit Function
     End If
